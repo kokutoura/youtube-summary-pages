@@ -2,9 +2,18 @@ name: Build Summary Pages
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'summaries.json'
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-summary-pages
+  cancel-in-progress: false
 
 jobs:
   build-pages:
@@ -13,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -31,5 +42,6 @@ jobs:
 
           if ! git diff --cached --quiet; then
             git commit -m "Update summary pages"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
