@@ -14,7 +14,7 @@ main{padding:18px 14px 50px}.sub,.meta,footer{color:var(--muted);font-size:.88re
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 16px}.controls input{grid-column:1/-1}
 .controls input,.controls select{width:100%;min-width:0;padding:10px;border:1px solid #cbd5d0;border-radius:9px;background:white;color:var(--ink);font-size:16px}
 .card,.article{background:white;border:1px solid #e2e8e4;border-radius:13px;padding:17px;margin-bottom:13px;box-shadow:0 2px 8px #17283b08}
-.card h2{margin:6px 0}.card p{margin:9px 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.card h2{margin:6px 0;font-size:1rem;line-height:1.5}.card p{margin:9px 0}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .button{display:inline-block;padding:8px 13px;background:var(--mint);color:#163d2b;border-radius:8px;text-decoration:none;font-weight:650}
 .secondary{background:#eef2f0}.summary{white-space:pre-wrap;overflow-wrap:anywhere}a{color:#235c48}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #367b62;outline-offset:2px}
 footer{margin-top:28px}@media(min-width:650px){.controls{grid-template-columns:2fr 1.2fr 1fr}.controls input{grid-column:auto}}
@@ -64,7 +64,7 @@ def main():
         (VIDEOS / f'{vid}.html').write_text(page(title, detail), encoding='utf-8')
         cards.append((f'<article class="card" data-channel="{esc(channel)}" data-date="{esc(date)}">'
                       f'<p class="meta">{esc(channel)} · {esc(date)}</p><h2>{esc(title)}</h2>'
-                      f'<p>{esc(excerpt)}</p><div class="actions">'
+                      f'<div class="actions">'
                       f'<a class="button" href="videos/{vid}.html">要約全文を読む</a>'
                       f'<a class="button secondary" href="{url}" target="_blank" rel="noopener noreferrer">元動画を見る</a></div></article>'))
     options = ''.join(f'<option value="{esc(c)}">{esc(c)}</option>' for c in sorted(channels))
