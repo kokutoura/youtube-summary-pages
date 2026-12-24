@@ -1,4 +1,4 @@
-"""Generate a responsive GitHub Pages index and per-video pages from summaries.json."""
+"""Generate responsive GitHub Pages index and video pages from summaries.json."""
 import html
 import json
 import re
@@ -55,12 +55,14 @@ def main():
         channels.add(channel)
         date = str(r.get('published_at') or r.get('publishedAt') or '')
         summary = str(r.get('summary') or r.get('full_summary') or '')
-        excerpt = str(r.get('excerpt') or r.get('overview') or (summary[:200] + ('…' if len(summary)>200 else '')))
         url = f'https://www.youtube.com/watch?v={vid}'
         detail = (f'<p><a href="../index.html">← 一覧に戻る</a></p><article class="article">'
                   f'<p class="meta">{esc(channel)} · {esc(date)}</p><h2>{esc(title)}</h2>'
                   f'<h2>要約全文</h2><div class="summary">{esc(summary)}</div>'
-                  f'<p><a class="button" href="{url}" target="_blank" rel="noopener noreferrer">YouTubeで元動画を見る</a></p></article>')
+                  f'<div class="actions">'
+                  f'<a class="button" href="{url}" target="_blank" rel="noopener noreferrer">YouTube元動画</a>'
+                  f'<a class="button secondary" href="../index.html">一覧に戻る</a>'
+                  f'</div></article>')
         (VIDEOS / f'{vid}.html').write_text(page(title, detail), encoding='utf-8')
         cards.append((f'<article class="card" data-channel="{esc(channel)}" data-date="{esc(date)}">'
                       f'<p class="meta">{esc(channel)} · {esc(date)}</p><h2>{esc(title)}</h2>'
@@ -81,14 +83,12 @@ items.forEach(el=>{const show=(!channel.value||el.dataset.channel===channel.valu
 document.getElementById('empty').hidden=visible!==0;}
 [q,channel,order].forEach(el=>el.addEventListener(el===q?'input':'change',update));update();
 </script>'''
-    # Search full summary as well as the visible card without exposing hidden HTML.
     search_data = {video_id(r): str(r.get('summary') or r.get('full_summary') or '') for r in records}
-    # JSON-encoded data is safe in a script after escaping HTML-significant characters.
-    mapping = {vid: (search_data.get(vid, '')).lower() for vid in used}
+    mapping = {vid: search_data.get(vid, '').lower() for vid in used}
     for i, card in enumerate(cards):
         vid = re.search(r'videos/([A-Za-z0-9_-]{11})\.html', card).group(1)
-        title_text = next((str(r.get('title') or '') for r in records if video_id(r)==vid), '')
-        channel_text = next((str(r.get('channel') or '') for r in records if video_id(r)==vid), '')
+        title_text = next((str(r.get('title') or '') for r in records if video_id(r) == vid), '')
+        channel_text = next((str(r.get('channel') or '') for r in records if video_id(r) == vid), '')
         text = (title_text + ' ' + channel_text + ' ' + mapping[vid]).lower()
         cards[i] = card.replace('<article class="card"', f'<article data-search="{esc(text)}" class="card"', 1)
     content = (controls + '<div id="list">' + ''.join(cards) + '</div>'
